@@ -79,9 +79,9 @@ prikey = pabtc.secp256k1.Fr(1)
 pubkey = pabtc.secp256k1.G * prikey
 msg = pabtc.secp256k1.Fr(0x72a963cdfb01bc37cd283106875ff1f07f02bc9ad6121b75c3d17629df128d4e)
 
-r, s, _ = pabtc.ecdsa.sign(prikey, msg)
-assert pabtc.ecdsa.verify(pubkey, msg, r, +s)
-assert pabtc.ecdsa.verify(pubkey, msg, r, -s)
+r, s, _ = pabtc.secp256k1_ecdsa.sign(prikey, msg)
+assert pabtc.secp256k1_ecdsa.verify(pubkey, msg, r, +s)
+assert pabtc.secp256k1_ecdsa.verify(pubkey, msg, r, -s)
 ```
 
 In the code above, we used a private key to sign a message and then took the negative value of the s in the signature. The modified signature still passes the ECDSA verification.

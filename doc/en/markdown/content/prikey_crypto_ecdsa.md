@@ -116,7 +116,7 @@ def pubkey(m: pabtc.secp256k1.Fr, r: pabtc.secp256k1.Fr, s: pabtc.secp256k1.Fr, 
 
 Again, please note that all the code snippets are publicly available on GitHub for your reference and use. If you have any questions or need further assistance, feel free to ask!
 
-- [pabtc.ecdsa](https://github.com/libraries/pabtc/blob/master/pabtc/ecdsa.py)
+- [pabtc.secp256k1_ecdsa](https://github.com/libraries/pabtc/blob/master/pabtc/secp256k1_ecdsa.py)
 - [pabtc.secp256k1](https://github.com/libraries/pabtc/blob/master/pabtc/secp256k1.py)
 
 ## Exercise
@@ -132,7 +132,7 @@ prikey = pabtc.secp256k1.Fr(1)
 pubkey = pabtc.secp256k1.G * prikey
 m = pabtc.secp256k1.Fr(0x72a963cdfb01bc37cd283106875ff1f07f02bc9ad6121b75c3d17629df128d4e)
 
-r, s, v = pabtc.ecdsa.sign(prikey, m)
-assert pabtc.ecdsa.verify(pubkey, m, r, s)
-assert pabtc.ecdsa.pubkey(m, r, s, v) == pubkey
+r, s, v = pabtc.secp256k1_ecdsa.sign(prikey, m)
+assert pabtc.secp256k1_ecdsa.verify(pubkey, m, r, s)
+assert pabtc.secp256k1_ecdsa.pubkey(m, r, s, v) == pubkey
 ```
