@@ -58,8 +58,8 @@ A:
 import base64
 import pxsol
 
-ada = pxsol.core.PriKey.int_decode(1)
-bob = pxsol.core.PubKey.base58_decode('8pM1DN3RiT8vbom5u1sNryaNT1nyL8CTTW3b5PwWXRBH')
+ada = pxsol.ed25519_key.PriKey.int_decode(1)
+bob = pxsol.ed25519_key.PubKey.base58_decode('8pM1DN3RiT8vbom5u1sNryaNT1nyL8CTTW3b5PwWXRBH')
 
 r0 = pxsol.core.Requisition(pxsol.program.System.pubkey, [], bytearray())
 r0.account.append(pxsol.core.AccountMeta(ada.pubkey(), 3))

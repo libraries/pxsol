@@ -14,7 +14,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--prikey', type=str, help='private key')
 args = parser.parse_args()
 
-prikey = pxsol.core.PriKey.int_decode(int(args.prikey, 0))
+prikey = pxsol.ed25519_key.PriKey.int_decode(int(args.prikey, 0))
 pubkey = prikey.pubkey()
 addr = pubkey.base58()
 print(addr)

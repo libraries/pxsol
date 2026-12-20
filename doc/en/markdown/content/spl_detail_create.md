@@ -7,9 +7,9 @@ In this lesson, we'll take a deep dive into the `spl_create()` method of the `px
 > To save you from constantly switching pages, here's the full code we'll be analyzing.
 
 ```py
-def spl_create(self, name: str, symbol: str, uri: str, decimals: int) -> pxsol.core.PubKey:
+def spl_create(self, name: str, symbol: str, uri: str, decimals: int) -> pxsol.ed25519_key.PubKey:
     # Create a new token.
-    mint_prikey = pxsol.core.PriKey.random()
+    mint_prikey = pxsol.ed25519_key.PriKey.random()
     mint_pubkey = mint_prikey.pubkey()
     mint_size = pxsol.program.Token.size_extensions_base + pxsol.program.Token.size_extensions_metadata_pointer
     # Helper function to tack on the size of an extension bytes if an account with extensions is exactly the size

@@ -19,6 +19,6 @@ if args.net == 'testnet':
     pxsol.config.current = pxsol.config.testnet
 pxsol.config.current.log = 1
 
-user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(int(args.prikey, 0)))
-hole = pxsol.core.PubKey.base58_decode(args.to)
+user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(int(args.prikey, 0)))
+hole = pxsol.ed25519_key.PubKey.base58_decode(args.to)
 user.sol_transfer(hole, int(args.value * pxsol.denomination.sol))

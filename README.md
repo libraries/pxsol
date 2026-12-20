@@ -34,7 +34,7 @@ import pxsol
 pxsol.config.current = pxsol.config.mainnet
 ```
 
-**example/addr.py**
+**example/address.py**
 
 Calculate the address from a private key.
 
@@ -43,7 +43,7 @@ Solana's private key is a 32-byte array, selected arbitrarily. In general, the p
 In this example, we use u256 to represent a 32-byte private key.
 
 ```sh
-$ python example/addr.py --prikey 0x1
+$ python example/address.py --prikey 0x1
 
 # 6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt
 ```

@@ -17,7 +17,7 @@ Using `pxsol`, you can create a new account with private key `0x02` as follows:
 ```py
 import pxsol
 
-bob = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x02))
+bob = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x02))
 ret = pxsol.rpc.get_account_info(bob.pubkey.base58(), {})
 print(ret) # None
 ```
@@ -29,8 +29,8 @@ Transferring some SOL to this account will "activate" it.
 ```py
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x01))
-bob = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x02))
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x01))
+bob = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x02))
 
 # Transfer 1 sol from ada to bob.
 ada.sol_transfer(bob.pubkey, 1 * pxsol.denomination.sol)
@@ -58,8 +58,8 @@ The transfer command looks like this:
 ```py
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x01))
-bob = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x02))
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x01))
+bob = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x02))
 
 # Transfer all lamports from bob to ada.
 bob.sol_transfer(ada.pubkey, bob.sol_balance() - 5000)

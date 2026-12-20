@@ -38,9 +38,9 @@ Here's the construction code:
 ```py
 import pxsol
 
-ada = pxsol.core.PriKey.int_decode(1)
-bob = pxsol.core.PriKey.int_decode(2)
-cuc = pxsol.core.PubKey.base58_decode('HPYVwAQmskwT1qEEeRzhoomyfyupJGASQQtCXSNG8XS2')
+ada = pxsol.ed25519_key.PriKey.int_decode(1)
+bob = pxsol.ed25519_key.PriKey.int_decode(2)
+cuc = pxsol.ed25519_key.PubKey.base58_decode('HPYVwAQmskwT1qEEeRzhoomyfyupJGASQQtCXSNG8XS2')
 
 # Transfer from ada to bob, 2 sol
 r0 = pxsol.core.Requisition(pxsol.program.System.pubkey, [], bytearray())
@@ -148,9 +148,9 @@ A few seconds later, Bob's and Cuc's accounts will each have an additional 1 SOL
 import base64
 import pxsol
 
-ada = pxsol.core.PriKey.int_decode(1)
-bob = pxsol.core.PriKey.int_decode(2)
-cuc = pxsol.core.PubKey.base58_decode('HPYVwAQmskwT1qEEeRzhoomyfyupJGASQQtCXSNG8XS2')
+ada = pxsol.ed25519_key.PriKey.int_decode(1)
+bob = pxsol.ed25519_key.PriKey.int_decode(2)
+cuc = pxsol.ed25519_key.PubKey.base58_decode('HPYVwAQmskwT1qEEeRzhoomyfyupJGASQQtCXSNG8XS2')
 
 r0 = pxsol.core.Requisition(pxsol.program.System.pubkey, [], bytearray())
 r0.account.append(pxsol.core.AccountMeta(ada.pubkey(), 3))

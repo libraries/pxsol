@@ -82,7 +82,7 @@ A: The id.json file stores the account's public-private keypair. We can edit ~/.
 ```py
 import pxsol
 
-prikey = pxsol.core.PriKey.int_decode(0x01)
+prikey = pxsol.ed25519_key.PriKey.int_decode(0x01)
 pubkey = prikey.pubkey()
 print(list(prikey.p + pubkey.p))
 ```

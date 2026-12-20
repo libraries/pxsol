@@ -16,7 +16,7 @@ This `hello_solana_program.so` file is your program code, which will be uploaded
 import pathlib
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x01))
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x01))
 
 program_data = pathlib.Path('hello_solana_program.so').read_bytes()
 program_pubkey = ada.program_deploy(bytearray(program_data))
@@ -59,9 +59,9 @@ Our `hello_solana_program.so` simply sends a "Hello" message to any user who cal
 import base64
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x01))
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x01))
 
-rq = pxsol.core.Requisition(pxsol.core.PubKey.base58_decode('3EwjHuke6N6CfWPQdbRayrMUANyEkbondw96n5HJpYja'), [], bytearray())
+rq = pxsol.core.Requisition(pxsol.ed25519_key.PubKey.base58_decode('3EwjHuke6N6CfWPQdbRayrMUANyEkbondw96n5HJpYja'), [], bytearray())
 tx = pxsol.core.Transaction.requisition_decode(ada.pubkey, [rq])
 tx.message.recent_blockhash = pxsol.base58.decode(pxsol.rpc.get_latest_blockhash({})['blockhash'])
 tx.sign([ada.prikey])
@@ -167,7 +167,7 @@ Now, querying this program data account returns:
 import pxsol
 
 program_data_pubkey_byte = bytearray.fromhex('aa9e796c79af00804caa1acdfca6ba5f17d346a5c4f96db97f9e969fb7d9dc4e')
-program_data_pubkey = pxsol.core.PubKey(program_data_pubkey_byte)
+program_data_pubkey = pxsol.ed25519_key.PubKey(program_data_pubkey_byte)
 
 r = pxsol.rpc.get_account_info(program_data_pubkey.base58(), {})
 print(r)

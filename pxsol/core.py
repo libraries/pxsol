@@ -1,163 +1,10 @@
-import hashlib
 import io
 import json
-import secrets
 import typing
 
 import pxsol.base58
 import pxsol.compact_u16
-import pxsol.eddsa
-
-
-class PriKey:
-    # Solana's private key is a 32-byte array, selected arbitrarily. In general, the private key is not used in
-    # isolation; instead, it forms a 64-byte keypair together with the public key, which is also a 32-byte array.
-    # Most solana wallets, such as phantom, import and export private keys in base58-encoded keypair format.
-
-    def __init__(self, p: bytearray) -> None:
-        assert isinstance(p, bytearray)
-        assert len(p) == 32
-        self.p = p
-
-    def __eq__(self, other) -> bool:
-        return self.p == other.p
-
-    def __hash__(self) -> int:
-        return self.int()
-
-    def __repr__(self) -> str:
-        return json.dumps(self.json())
-
-    def base58(self) -> str:
-        # Convert the private key to base58 representation.
-        return pxsol.base58.encode(self.p)
-
-    @classmethod
-    def base58_decode(cls, data: str) -> PriKey:
-        # Convert the base58 representation to private key.
-        return PriKey(pxsol.base58.decode(data))
-
-    def hex(self) -> str:
-        # Convert the private key to hex representation.
-        return self.p.hex()
-
-    @classmethod
-    def hex_decode(cls, data: str) -> PriKey:
-        # Convert the hex representation to private key.
-        return PriKey(bytearray.fromhex(data))
-
-    def int(self) -> int:
-        # Convert the private key to u256 number, in big endian.
-        return int.from_bytes(self.p)
-
-    @classmethod
-    def int_decode(cls, data: int) -> PriKey:
-        # Convert the u256 number to private key, in big endian.
-        return PriKey(bytearray(data.to_bytes(32)))
-
-    def json(self) -> str:
-        return self.base58()
-
-    def pubkey(self) -> PubKey:
-        # Get the eddsa public key corresponding to the private key.
-        return PubKey(pxsol.eddsa.pubkey(self.p))
-
-    @classmethod
-    def random(cls) -> PriKey:
-        return PriKey(bytearray(secrets.token_bytes(32)))
-
-    def sign(self, data: bytearray) -> bytearray:
-        # Sign a message of arbitrary length. Unlike secp256k1, the resulting signature is deterministic.
-        return pxsol.eddsa.sign(self.p, data)
-
-    def wif(self) -> str:
-        # Convert the private key to wallet import format. This is the format supported by most third-party wallets.
-        pubkey = self.pubkey()
-        return pxsol.base58.encode(self.p + pubkey.p)
-
-    @classmethod
-    def wif_decode(cls, data: str) -> PriKey:
-        # Convert the wallet import format to private key. This is the format supported by most third-party wallets.
-        pripub = pxsol.base58.decode(data)
-        prikey = PriKey(pripub[:32])
-        pubkey = PubKey(pripub[32:])
-        assert prikey.pubkey() == pubkey
-        return prikey
-
-
-class PubKey:
-    # Solana's public key is a 32-byte array. The base58 representation of the public key is also referred to as the
-    # address.
-
-    def __init__(self, p: bytearray) -> None:
-        assert isinstance(p, bytearray)
-        assert len(p) == 32
-        self.p = p
-
-    def __eq__(self, other) -> bool:
-        return self.p == other.p
-
-    def __hash__(self) -> int:
-        return self.int()
-
-    def __repr__(self) -> str:
-        return json.dumps(self.json())
-
-    def base58(self) -> str:
-        # Convert the public key to base58 representation.
-        return pxsol.base58.encode(self.p)
-
-    @classmethod
-    def base58_decode(cls, data: str) -> PubKey:
-        # Convert the base58 representation to public key.
-        return PubKey(pxsol.base58.decode(data))
-
-    def derive(self, seed: bytearray, host: PubKey) -> PubKey:
-        # Create new pubkey with seed and host.
-        data = bytearray()
-        data.extend(self.p)
-        data.extend(seed)
-        data.extend(host.p)
-        assert not data.endswith(bytearray('ProgramDerivedAddress'.encode()))
-        return PubKey(bytearray(hashlib.sha256(data).digest()))
-
-    def derive_pda(self, seed: bytearray) -> tuple[PubKey, int]:
-        # Program Derived Address (PDA). PDAs are addresses derived deterministically using a combination of
-        # user-defined seeds, a bump seed, and a program's ID.
-        # See: https://solana.com/docs/core/pda
-        data = bytearray()
-        data.extend(seed)
-        data.append(0xff)
-        data.extend(self.p)
-        data.extend(bytearray('ProgramDerivedAddress'.encode()))
-        for i in range(255, -1, -1):
-            data[len(seed)] = i
-            hash = bytearray(hashlib.sha256(data).digest())
-            # The pda should fall off the ed25519 curve.
-            if not pxsol.eddsa.pt_exists(hash):
-                return PubKey(hash), i
-        raise Exception
-
-    def hex(self) -> str:
-        # Convert the public key to hex representation.
-        return self.p.hex()
-
-    @classmethod
-    def hex_decode(cls, data: str) -> PubKey:
-        # Convert the hex representation to public key.
-        return PubKey(bytearray.fromhex(data))
-
-    def int(self) -> int:
-        # Convert the public key to u256 number, in big endian.
-        return int.from_bytes(self.p)
-
-    @classmethod
-    def int_decode(cls, data: int) -> PubKey:
-        # Convert the u256 number to public key, in big endian.
-        return PubKey(bytearray(data.to_bytes(32)))
-
-    def json(self) -> str:
-        return self.base58()
+import pxsol.ed25519_key
 
 
 class AccountMeta:
@@ -168,7 +15,7 @@ class AccountMeta:
     #   2: readonly + signer
     #   3: writable + signer
 
-    def __init__(self, pubkey: PubKey, mode: int) -> None:
+    def __init__(self, pubkey: pxsol.ed25519_key.PubKey, mode: int) -> None:
         self.pubkey = pubkey
         self.mode = mode
 
@@ -188,7 +35,7 @@ class AddressTableLookup:
 
     def __init__(
         self,
-        account_key: PubKey,
+        account_key: pxsol.ed25519_key.PubKey,
         writable_indexes: list[int],
         readonly_indexes: list[int],
     ) -> None:
@@ -221,7 +68,7 @@ class AddressTableLookup:
 
     @classmethod
     def serialize_decode_reader(cls, reader: io.BytesIO) -> AddressTableLookup:
-        account_key = PubKey(pxsol.io.read_full(reader, 32))
+        account_key = pxsol.ed25519_key.PubKey(pxsol.io.read_full(reader, 32))
         writable_indexes = list(pxsol.io.read_full(reader, pxsol.compact_u16.decode_reader(reader)))
         readonly_indexes = list(pxsol.io.read_full(reader, pxsol.compact_u16.decode_reader(reader)))
         return AddressTableLookup(account_key, writable_indexes, readonly_indexes)
@@ -230,7 +77,7 @@ class AddressTableLookup:
 class Requisition:
     # A directive for a single invocation of a solana program.
 
-    def __init__(self, program: PubKey, account: list[AccountMeta], data: bytearray) -> None:
+    def __init__(self, program: pxsol.ed25519_key.PubKey, account: list[AccountMeta], data: bytearray) -> None:
         self.program = program
         self.account = account
         self.data = data
@@ -330,7 +177,7 @@ class Message:
     def __init__(
         self,
         header: MessageHeader,
-        account_keys: list[PubKey],
+        account_keys: list[pxsol.ed25519_key.PubKey],
         recent_blockhash: bytearray,
         instructions: list[Instruction]
     ) -> None:
@@ -370,7 +217,7 @@ class Message:
     def serialize_decode_reader(cls, reader: io.BytesIO) -> Message:
         m = Message(MessageHeader.serialize_decode_reader(reader), [], bytearray(), [])
         for _ in range(pxsol.compact_u16.decode_reader(reader)):
-            m.account_keys.append(PubKey(pxsol.io.read_full(reader, 32)))
+            m.account_keys.append(pxsol.ed25519_key.PubKey(pxsol.io.read_full(reader, 32)))
         m.recent_blockhash = pxsol.io.read_full(reader, 32)
         for _ in range(pxsol.compact_u16.decode_reader(reader)):
             m.instructions.append(Instruction.serialize_decode_reader(reader))
@@ -384,7 +231,7 @@ class MessageV0:
     def __init__(
         self,
         header: MessageHeader,
-        account_keys: list[PubKey],
+        account_keys: list[pxsol.ed25519_key.PubKey],
         recent_blockhash: bytearray,
         instructions: list[Instruction],
         address_table_lookups: list[AddressTableLookup],
@@ -437,7 +284,7 @@ class MessageV1:
         header: MessageHeader,
         config: list[int | None],
         lifetime_specifier: bytearray,
-        account_keys: list[PubKey],
+        account_keys: list[pxsol.ed25519_key.PubKey],
         instructions: list[Instruction],
     ) -> None:
         assert len(config) == 4
@@ -506,7 +353,8 @@ class MessageV1:
         config_mask = int.from_bytes(pxsol.io.read_full(reader, 4), 'little')
         lifetime_specifier = pxsol.io.read_full(reader, 32)
         instructions_len = pxsol.io.read_full(reader, 1)[0]
-        account_keys = [PubKey(pxsol.io.read_full(reader, 32)) for _ in range(pxsol.io.read_full(reader, 1)[0])]
+        account_keys = [pxsol.ed25519_key.PubKey(pxsol.io.read_full(reader, 32))
+                        for _ in range(pxsol.io.read_full(reader, 1)[0])]
         config_values = [pxsol.io.read_full(reader, 4) for _ in range(config_mask.bit_count())]
         config_values = [int.from_bytes(e, 'little') for e in config_values]
         config: list[int | None] = [None, None, None, None]
@@ -567,7 +415,7 @@ class Transaction:
         return r
 
     @classmethod
-    def requisition_decode(cls, pubkey: PubKey, data: list[Requisition]) -> Transaction:
+    def requisition_decode(cls, pubkey: pxsol.ed25519_key.PubKey, data: list[Requisition]) -> Transaction:
         # Convert the requisitions to transaction. The given pubkey is the fee payer, means which one pays the
         # transaction. The fee payer is always writable and signer.
         account_flat: list[AccountMeta] = [AccountMeta(pubkey, 3)]
@@ -575,7 +423,7 @@ class Transaction:
             account_flat.append(AccountMeta(r.program, 0))
             account_flat.extend(r.account)
         account_list: list[AccountMeta] = []
-        account_dict: dict[PubKey, int] = {}
+        account_dict: dict[pxsol.ed25519_key.PubKey, int] = {}
         for a in account_flat:
             if a.pubkey not in account_dict:
                 account_list.append(a)
@@ -613,7 +461,7 @@ class Transaction:
             s.append(pxsol.io.read_full(reader, 64))
         return Transaction(s, Message.serialize_decode_reader(reader))
 
-    def sign(self, prikey: list[PriKey]) -> None:
+    def sign(self, prikey: list[pxsol.ed25519_key.PriKey]) -> None:
         # Sign the transaction using the given private keys.
         assert self.message.header.required_signatures == len(prikey)
         demand = self.message.account_keys[:self.message.header.required_signatures]
@@ -660,7 +508,7 @@ class TransactionV0:
             s.append(pxsol.io.read_full(reader, 64))
         return TransactionV0(s, MessageV0.serialize_decode_reader(reader))
 
-    def sign(self, prikey: list[PriKey]) -> None:
+    def sign(self, prikey: list[pxsol.ed25519_key.PriKey]) -> None:
         # Sign the transaction using the given private keys.
         assert self.message.header.required_signatures == len(prikey)
         demand = self.message.account_keys[:self.message.header.required_signatures]
@@ -706,7 +554,7 @@ class TransactionV1:
             s.append(pxsol.io.read_full(reader, 64))
         return TransactionV1(s, m)
 
-    def sign(self, prikey: list[PriKey]) -> None:
+    def sign(self, prikey: list[pxsol.ed25519_key.PriKey]) -> None:
         # Sign the transaction using the given private keys.
         assert self.message.header.required_signatures == len(prikey)
         demand = self.message.account_keys[:self.message.header.required_signatures]
@@ -730,7 +578,7 @@ class TransactionClassify:
 class TokenExtensionMetadataPointer:
     # Metadata pointer extension data for mints.
 
-    def __init__(self, auth: PubKey, hold: PubKey) -> None:
+    def __init__(self, auth: pxsol.ed25519_key.PubKey, hold: pxsol.ed25519_key.PubKey) -> None:
         self.auth = auth  # Authority that can set the metadata address.
         self.hold = hold  # Account address that holds the metadata.
 
@@ -759,7 +607,7 @@ class TokenExtensionMetadataPointer:
             pxsol.borsh.Array(pxsol.borsh.U8, 32),
             pxsol.borsh.Array(pxsol.borsh.U8, 32),
         ]).decode(reader)
-        return TokenExtensionMetadataPointer(PubKey(bytearray(r[0])), PubKey(bytearray(r[1])))
+        return TokenExtensionMetadataPointer(pxsol.ed25519_key.PubKey(bytearray(r[0])), pxsol.ed25519_key.PubKey(bytearray(r[1])))
 
 
 class TokenExtensionMetadata:
@@ -768,8 +616,8 @@ class TokenExtensionMetadata:
 
     def __init__(
         self,
-        auth: PubKey,
-        mint: PubKey,
+        auth: pxsol.ed25519_key.PubKey,
+        mint: pxsol.ed25519_key.PubKey,
         name: str,
         symbol: str,
         uri: str,
@@ -819,7 +667,7 @@ class TokenExtensionMetadata:
             pxsol.borsh.String,
             pxsol.borsh.Dict([pxsol.borsh.String, pxsol.borsh.String]),
         ]).decode(reader)
-        return TokenExtensionMetadata(PubKey(bytearray(r[0])), PubKey(bytearray(r[1])), r[2], r[3], r[4], r[5])
+        return TokenExtensionMetadata(pxsol.ed25519_key.PubKey(bytearray(r[0])), pxsol.ed25519_key.PubKey(bytearray(r[1])), r[2], r[3], r[4], r[5])
 
 
 class TokenMint:
@@ -827,11 +675,11 @@ class TokenMint:
 
     def __init__(
         self,
-        auth_mint: PubKey | None,
+        auth_mint: pxsol.ed25519_key.PubKey | None,
         supply: int,
         decimals: int,
         inited: bool,
-        auth_freeze: PubKey | None,
+        auth_freeze: pxsol.ed25519_key.PubKey | None,
         extensions: dict[int, bytearray],
     ) -> None:
         self.auth_mint = auth_mint  # Optional authority used to mint new tokens.
@@ -901,13 +749,13 @@ class TokenMint:
     def serialize_decode(cls, data: bytearray) -> TokenMint:
         auth_mint = None
         if data[0x00:0x04] == bytearray([0x01, 0x00, 0x00, 0x00]):
-            auth_mint = PubKey(data[0x04:0x24])
+            auth_mint = pxsol.ed25519_key.PubKey(data[0x04:0x24])
         supply = int.from_bytes(data[0x24:0x2c], 'little')
         decimals = data[0x2c]
         inited = data[0x2d] != 0x00
         auth_freeze = None
         if data[0x2e:0x32] == bytearray([0x01, 0x00, 0x00, 0x00]):
-            auth_freeze = PubKey(data[0x32:0x52])
+            auth_freeze = pxsol.ed25519_key.PubKey(data[0x32:0x52])
         extensions = {}
         extensions_reader = io.BytesIO(data)
         extensions_reader.read(pxsol.program.Token.size_extensions_base)

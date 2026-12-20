@@ -5,6 +5,7 @@ import typing
 import pxsol.base58
 import pxsol.core
 import pxsol.rpc
+import pxsol.ed25519_key
 
 
 class WalletHelper:
@@ -13,7 +14,7 @@ class WalletHelper:
     @classmethod
     def requisition_send(
         cls,
-        prikey: list[pxsol.core.PriKey],
+        prikey: list[pxsol.ed25519_key.PriKey],
         rqlist: list[pxsol.core.Requisition],
     ) -> bytearray:
         # Sends a transaction built from the given requisitions and signed with the given private keys. This function
@@ -32,14 +33,14 @@ class WalletHelper:
 class WalletLoaderV3:
     # A built-in solana wallet that can be used to perform program loader v3 operations.
 
-    def __init__(self, prikey: pxsol.core.PriKey) -> None:
+    def __init__(self, prikey: pxsol.ed25519_key.PriKey) -> None:
         self.prikey = prikey
         self.pubkey = prikey.pubkey()
 
-    def program_buffer(self, bincode: bytearray) -> pxsol.core.PubKey:
+    def program_buffer(self, bincode: bytearray) -> pxsol.ed25519_key.PubKey:
         # Writes a program into a buffer account. The buffer account is randomly generated, and its public key serves
         # as the function's return value.
-        tempory_prikey = pxsol.core.PriKey.random()
+        tempory_prikey = pxsol.ed25519_key.PriKey.random()
         program_buffer = tempory_prikey.pubkey()
         pxsol.log.debugln(f'pxsol: program buffer prikey={tempory_prikey}')
         pxsol.log.debugln(f'pxsol: program buffer pubkey={program_buffer}')
@@ -82,7 +83,7 @@ class WalletLoaderV3:
         pxsol.rpc.wait(hall)
         return program_buffer
 
-    def program_closed(self, program: pxsol.core.PubKey) -> None:
+    def program_closed(self, program: pxsol.ed25519_key.PubKey) -> None:
         # Close a program. The sol allocated to the on-chain program can be fully recovered by performing this action.
         program_data_pubkey = pxsol.program.LoaderV3.pubkey.derive_pda(program.p)[0]
         rq = pxsol.core.Requisition(pxsol.program.LoaderV3.pubkey, [], bytearray())
@@ -97,10 +98,10 @@ class WalletLoaderV3:
         txid = pxsol.rpc.send_transaction(base64.b64encode(tx.serialize()).decode(), {})
         pxsol.rpc.wait([txid])
 
-    def program_deploy(self, bincode: bytearray) -> pxsol.core.PubKey:
+    def program_deploy(self, bincode: bytearray) -> pxsol.ed25519_key.PubKey:
         # Deploying a program on solana, returns the program's public key.
         program_buffer = self.program_buffer(bincode)
-        tempory_prikey = pxsol.core.PriKey.random()
+        tempory_prikey = pxsol.ed25519_key.PriKey.random()
         program = tempory_prikey.pubkey()
         program_data = pxsol.program.LoaderV3.pubkey.derive_pda(program.p)[0]
         pxsol.log.debugln(f'pxsol: program prikey={tempory_prikey}')
@@ -131,7 +132,7 @@ class WalletLoaderV3:
         pxsol.rpc.wait([txid])
         return program
 
-    def program_update(self, program: pxsol.core.PubKey, bincode: bytearray) -> None:
+    def program_update(self, program: pxsol.ed25519_key.PubKey, bincode: bytearray) -> None:
         # Updating an existing solana program by new program data and the same program id.
         program_buffer = self.program_buffer(bincode)
         program_data = pxsol.program.LoaderV3.pubkey.derive_pda(program.p)[0]
@@ -174,7 +175,7 @@ class WalletLoaderV3:
 class Wallet:
     # A built-in solana wallet that can be used to perform most on-chain operations.
 
-    def __init__(self, prikey: pxsol.core.PriKey) -> None:
+    def __init__(self, prikey: pxsol.ed25519_key.PriKey) -> None:
         self.prikey = prikey
         self.pubkey = prikey.pubkey()
 
@@ -187,22 +188,22 @@ class Wallet:
             'pubkey': self.pubkey.base58(),
         }
 
-    def program_closed(self, program: pxsol.core.PubKey) -> None:
+    def program_closed(self, program: pxsol.ed25519_key.PubKey) -> None:
         # Close a program. The sol allocated to the on-chain program can be fully recovered by performing this action.
         program_info = pxsol.rpc.get_account_info(program.base58(), {})
-        program_host = pxsol.core.PubKey.base58_decode(program_info['owner'])
+        program_host = pxsol.ed25519_key.PubKey.base58_decode(program_info['owner'])
         if program_host == pxsol.program.LoaderV3.pubkey:
             return WalletLoaderV3(self.prikey).program_closed(program)
         raise Exception('unreachable')
 
-    def program_deploy(self, bincode: bytearray) -> pxsol.core.PubKey:
+    def program_deploy(self, bincode: bytearray) -> pxsol.ed25519_key.PubKey:
         # Deploying a program on solana, returns the program's public key.
         return WalletLoaderV3(self.prikey).program_deploy(bincode)
 
-    def program_update(self, program: pxsol.core.PubKey, bincode: bytearray) -> None:
+    def program_update(self, program: pxsol.ed25519_key.PubKey, bincode: bytearray) -> None:
         # Updating an existing solana program by new program data and the same program id.
         program_info = pxsol.rpc.get_account_info(program.base58(), {})
-        program_host = pxsol.core.PubKey.base58_decode(program_info['owner'])
+        program_host = pxsol.ed25519_key.PubKey.base58_decode(program_info['owner'])
         if program_host == pxsol.program.LoaderV3.pubkey:
             return WalletLoaderV3(self.prikey).program_update(program, bincode)
         raise Exception('unreachable')
@@ -211,7 +212,7 @@ class Wallet:
         # Returns the lamport balance of the account.
         return pxsol.rpc.get_balance(self.pubkey.base58(), {})
 
-    def sol_transfer(self, recv: pxsol.core.PubKey, amount: int) -> None:
+    def sol_transfer(self, recv: pxsol.ed25519_key.PubKey, amount: int) -> None:
         # Transfers the specified lamports to the target. The function returns the first signature of the transaction,
         # which is used to identify the transaction (transaction id).
         rq = pxsol.core.Requisition(pxsol.program.System.pubkey, [], bytearray())
@@ -224,12 +225,12 @@ class Wallet:
         txid = pxsol.rpc.send_transaction(base64.b64encode(tx.serialize()).decode(), {})
         pxsol.rpc.wait([txid])
 
-    def sol_transfer_all(self, recv: pxsol.core.PubKey) -> None:
+    def sol_transfer_all(self, recv: pxsol.ed25519_key.PubKey) -> None:
         # Transfers all lamports to the target.
         # Solana's base fee is a fixed 5000 lamports (0.000005 SOL) per signature.
         self.sol_transfer(recv, self.sol_balance() - 5000)
 
-    def spl_account(self, mint: pxsol.core.PubKey) -> pxsol.core.PubKey:
+    def spl_account(self, mint: pxsol.ed25519_key.PubKey) -> pxsol.ed25519_key.PubKey:
         # Returns associated token account.
         # See: https://solana.com/docs/core/tokens#associated-token-account.
         seed = bytearray()
@@ -238,17 +239,17 @@ class Wallet:
         seed.extend(mint.p)
         return pxsol.program.AssociatedTokenAccount.pubkey.derive_pda(seed)[0]
 
-    def spl_balance(self, mint: pxsol.core.PubKey) -> list[int]:
+    def spl_balance(self, mint: pxsol.ed25519_key.PubKey) -> list[int]:
         # Returns the current token balance and the decimals of the token.
         r = pxsol.rpc.get_token_account_balance(self.spl_account(mint).base58(), {})['value']
         return [int(r['amount']), r['decimals']]
 
-    def spl_create(self, decimals: int, extension: dict[str, typing.Any]) -> pxsol.core.PubKey:
+    def spl_create(self, decimals: int, extension: dict[str, typing.Any]) -> pxsol.ed25519_key.PubKey:
         # Create a new token mint with specified decimals and extension. Returns the mint public key.
         # Supported extensions:
         # * default_account_state: int
         # * metadata: { name: str, symbol: str, uri: str }
-        mint_prikey = pxsol.core.PriKey.random()
+        mint_prikey = pxsol.ed25519_key.PriKey.random()
         mint_pubkey = mint_prikey.pubkey()
         mint_size = pxsol.program.Token.size_mint
         if len(extension) != 0:
@@ -307,14 +308,14 @@ class Wallet:
             pxsol.rpc.wait([txid])
         return mint_pubkey
 
-    def spl_host(self, mint: pxsol.core.PubKey) -> pxsol.core.PubKey:
+    def spl_host(self, mint: pxsol.ed25519_key.PubKey) -> pxsol.ed25519_key.PubKey:
         # Returns the token program public key based on the mint account owner.
         info = pxsol.rpc.get_account_info(mint.base58(), {})
-        host = pxsol.core.PubKey.base58_decode(info['owner'])
+        host = pxsol.ed25519_key.PubKey.base58_decode(info['owner'])
         assert host in [pxsol.program.Token.pubkey_2020, pxsol.program.Token.pubkey_2022]
         return host
 
-    def spl_mint(self, mint: pxsol.core.PubKey, recv: pxsol.core.PubKey, amount: int) -> None:
+    def spl_mint(self, mint: pxsol.ed25519_key.PubKey, recv: pxsol.ed25519_key.PubKey, amount: int) -> None:
         # Mint a specified number of tokens and distribute them to self. Note that amount refers to the smallest unit
         # of count, For example, when the decimals of token is 2, you should use 100 to represent 1 token. If the
         # token account does not exist, it will be created automatically.
@@ -338,7 +339,7 @@ class Wallet:
         txid = pxsol.rpc.send_transaction(base64.b64encode(tx.serialize()).decode(), {})
         pxsol.rpc.wait([txid])
 
-    def spl_transfer(self, mint: pxsol.core.PubKey, recv: pxsol.core.PubKey, amount: int) -> None:
+    def spl_transfer(self, mint: pxsol.ed25519_key.PubKey, recv: pxsol.ed25519_key.PubKey, amount: int) -> None:
         # Transfers tokens to the target. Note that amount refers to the smallest unit of count, For example, when the
         # decimals of token is 2, you should use 100 to represent 1 token. If the token account does not exist, it will
         # be created automatically.
@@ -363,15 +364,15 @@ class Wallet:
         txid = pxsol.rpc.send_transaction(base64.b64encode(tx.serialize()).decode(), {})
         pxsol.rpc.wait([txid])
 
-    def spl_transfer_all(self, mint: pxsol.core.PubKey, recv: pxsol.core.PubKey) -> None:
+    def spl_transfer_all(self, mint: pxsol.ed25519_key.PubKey, recv: pxsol.ed25519_key.PubKey) -> None:
         # Transfers all tokens to the target.
         amount = self.spl_balance(mint)[0]
         self.spl_transfer(mint, recv, amount)
 
     @classmethod
-    def view_only(cls, pubkey: pxsol.core.PubKey) -> Wallet:
+    def view_only(cls, pubkey: pxsol.ed25519_key.PubKey) -> Wallet:
         # View only wallet let you monitor a wallet's balance and activity but you can't send, swap, or sign
         # transactions.
-        r = Wallet(pxsol.core.PriKey.int_decode(1))
+        r = Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
         r.pubkey = pubkey
         return r

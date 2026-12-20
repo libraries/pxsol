@@ -13,8 +13,8 @@ parser.add_argument('--idjson', type=str, default=idjson, help='path to id.json'
 args = parser.parse_args()
 
 idjson = json.loads(pathlib.Path(args.idjson).read_text())
-prikey = pxsol.core.PriKey(bytearray(idjson[:32]))
-pubkey = pxsol.core.PubKey(bytearray(idjson[32:]))
+prikey = pxsol.ed25519_key.PriKey(bytearray(idjson[:32]))
+pubkey = pxsol.ed25519_key.PubKey(bytearray(idjson[32:]))
 assert prikey.pubkey() == pubkey
 
 print('prikey/base58', prikey.base58())
