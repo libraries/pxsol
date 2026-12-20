@@ -113,6 +113,9 @@ def verify(pubkey: bytearray, m: bytearray, v: bytearray) -> bool:
     A = pt_decode(pubkey)
     digest = v[:32]
     R = pt_decode(digest)
-    s = pxsol.ed25519.Fr(int.from_bytes(v[32:], 'little'))
+    s_int = int.from_bytes(v[32:], 'little')
+    if s_int >= pxsol.ed25519.N:
+        return False
+    s = pxsol.ed25519.Fr(s_int)
     h = pxsol.ed25519.Fr(int.from_bytes(hash(digest + pubkey + m), 'little'))
     return pxsol.ed25519.G * s == R + A * h
