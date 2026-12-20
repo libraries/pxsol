@@ -6,7 +6,7 @@ import typing
 
 import pxsol.base58
 import pxsol.compact_u16
-import pxsol.eddsa
+import pxsol.ed25519_eddsa
 
 
 class PriKey:
@@ -60,7 +60,7 @@ class PriKey:
 
     def pubkey(self) -> PubKey:
         # Get the eddsa public key corresponding to the private key.
-        return PubKey(pxsol.eddsa.pubkey(self.p))
+        return PubKey(pxsol.ed25519_eddsa.pubkey(self.p))
 
     @classmethod
     def random(cls) -> PriKey:
@@ -68,7 +68,7 @@ class PriKey:
 
     def sign(self, data: bytearray) -> bytearray:
         # Sign a message of arbitrary length. Unlike secp256k1, the resulting signature is deterministic.
-        return pxsol.eddsa.sign(self.p, data)
+        return pxsol.ed25519_eddsa.sign(self.p, data)
 
     def wif(self) -> str:
         # Convert the private key to wallet import format. This is the format supported by most third-party wallets.
@@ -134,7 +134,7 @@ class PubKey:
             data[len(seed)] = i
             hash = bytearray(hashlib.sha256(data).digest())
             # The pda should fall off the ed25519 curve.
-            if not pxsol.eddsa.pt_exists(hash):
+            if not pxsol.ed25519_eddsa.pt_exists(hash):
                 return PubKey(hash), i
         raise Exception
 

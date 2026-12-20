@@ -904,7 +904,8 @@ class TokenExtensionMetadata:
         # 1. sr current update authority.
         discriminator = bytearray(hashlib.sha256(b'spl_token_metadata_interface:update_the_authority').digest()[:8])
         return pxsol.borsh.Struct([
-            pxsol.borsh.Array(pxsol.borsh.U8, 32),
+            pxsol.borsh.Array(pxsol.borsh.U8, 8),
+            pxsol.borsh.Option(pxsol.borsh.Array(pxsol.borsh.U8, 32)),
         ]).encode([discriminator, auth.p if auth is not None else None])
 
     @classmethod
