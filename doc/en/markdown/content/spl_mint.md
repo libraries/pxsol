@@ -13,8 +13,8 @@ Likewise, when querying your token balance using the `spl_balance()` method, the
 ```py
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
-spl = pxsol.core.PubKey.base58_decode('2CMXJX8arHRsiiZadVheRLTd6uhP7DpbaJ9hRiRMSGcF')
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
+spl = pxsol.ed25519_key.PubKey.base58_decode('2CMXJX8arHRsiiZadVheRLTd6uhP7DpbaJ9hRiRMSGcF')
 
 ada.spl_mint(spl, ada.pubkey, 100000000 * 10 ** 9)
 print(ada.spl_balance(spl)) # [100000000000000000, 9]
@@ -36,8 +36,8 @@ Let's use the RPC interface to query the data stored in an ATA and inspect the r
 import base64
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
-spl = pxsol.core.PubKey.base58_decode('2CMXJX8arHRsiiZadVheRLTd6uhP7DpbaJ9hRiRMSGcF')
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
+spl = pxsol.ed25519_key.PubKey.base58_decode('2CMXJX8arHRsiiZadVheRLTd6uhP7DpbaJ9hRiRMSGcF')
 ata = ada.spl_account(spl)
 
 info = pxsol.rpc.get_account_info(ata.base58(), {})
@@ -80,8 +80,8 @@ A: No, he can't.
 ```py
 import pxsol
 
-bob = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(2))
-spl = pxsol.core.PubKey.base58_decode('2CMXJX8arHRsiiZadVheRLTd6uhP7DpbaJ9hRiRMSGcF')
+bob = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(2))
+spl = pxsol.ed25519_key.PubKey.base58_decode('2CMXJX8arHRsiiZadVheRLTd6uhP7DpbaJ9hRiRMSGcF')
 
 bob.spl_mint(spl, bob.pubkey, 100000000 * 10 ** 9)
 # Exception: {

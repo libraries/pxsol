@@ -9,7 +9,7 @@ The process of creating a new token is straightforward. Here's an example:
 ```py
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
 spl = ada.spl_create(9, {
     'metadata': {
         'name': 'PXSOL',

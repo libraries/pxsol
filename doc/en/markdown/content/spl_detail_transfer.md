@@ -10,7 +10,7 @@ This section takes you deep into the on-chain logic behind SPL token transfers, 
 > To save you from constantly switching pages, here's the full code we'll be analyzing.
 
 ```py
-def spl_transfer(self, mint: pxsol.core.PubKey, recv: pxsol.core.PubKey, amount: int) -> None:
+def spl_transfer(self, mint: pxsol.ed25519_key.PubKey, recv: pxsol.ed25519_key.PubKey, amount: int) -> None:
     # Transfers tokens to the target. Note that amount refers to the smallest unit of count, For example, when the
     # decimals of token is 2, you should use 100 to represent 1 token. If the token account does not exist, it will
     # be created automatically.

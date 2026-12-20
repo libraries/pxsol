@@ -6,7 +6,7 @@ def call(c: str):
 
 
 def test_addr():
-    call('python example/addr.py --prikey 0x1')
+    call('python example/address.py --prikey 0x1')
 
 
 def test_balance():

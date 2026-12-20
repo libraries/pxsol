@@ -22,10 +22,10 @@ if args.net == 'testnet':
     pxsol.config.current = pxsol.config.testnet
 pxsol.config.current.log = 1
 
-user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(int(args.prikey, 0)))
+user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(int(args.prikey, 0)))
 
 if args.action == 'call':
-    rq = pxsol.core.Requisition(pxsol.core.PubKey.base58_decode(args.addr), [], bytearray())
+    rq = pxsol.core.Requisition(pxsol.ed25519_key.PubKey.base58_decode(args.addr), [], bytearray())
     tx = pxsol.core.Transaction.requisition_decode(user.pubkey, [rq])
     tx.message.recent_blockhash = pxsol.base58.decode(pxsol.rpc.get_latest_blockhash({})['blockhash'])
     tx.sign([user.prikey])
@@ -36,7 +36,7 @@ if args.action == 'call':
         print(e)
 
 if args.action == 'closed':
-    pubkey = pxsol.core.PubKey.base58_decode(args.addr)
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode(args.addr)
     user.program_closed(pubkey)
     print('Program', pubkey, 'closed')
 
@@ -47,6 +47,6 @@ if args.action == 'deploy':
 
 if args.action == 'update':
     data = bytearray(pathlib.Path('res/program_2.so').read_bytes())
-    pubkey = pxsol.core.PubKey.base58_decode(args.addr)
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode(args.addr)
     user.program_update(pubkey, data)
     print('Program', pubkey, 'update')

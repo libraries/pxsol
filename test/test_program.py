@@ -4,7 +4,7 @@ import pxsol
 
 
 def test_address_lookup_table():
-    user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x01))
+    user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x01))
     slot = pxsol.rpc.get_slot({'commitment': 'finalized'})
     alta = pxsol.program.AddressLookupTable.pubkey.derive_pda(user.pubkey.p + bytearray(slot.to_bytes(8, 'little')))
     # Create address lookup table.

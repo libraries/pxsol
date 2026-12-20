@@ -6,6 +6,7 @@ from . import config
 from . import core
 from . import denomination
 from . import ed25519_eddsa
+from . import ed25519_key
 from . import ed25519
 from . import io
 from . import log

@@ -14,7 +14,7 @@ class AddressLookupTable:
     # See: https://solana.com/zh/developers/guides/advanced/lookup-tables
     # See: https://github.com/anza-xyz/solana-sdk/tree/master/address-lookup-table-interface
 
-    pubkey = pxsol.core.PubKey.base58_decode('AddressLookupTab1e1111111111111111111111111')
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode('AddressLookupTab1e1111111111111111111111111')
 
     @classmethod
     def create_lookup_table(cls, slot: int, bump: int) -> bytearray:
@@ -36,7 +36,7 @@ class AddressLookupTable:
         return pxsol.bincode.Enum.encode(1)
 
     @classmethod
-    def extend_lookup_table(cls, pubkey: list[pxsol.core.PubKey]) -> bytearray:
+    def extend_lookup_table(cls, pubkey: list[pxsol.ed25519_key.PubKey]) -> bytearray:
         # Extend an address lookup table with new addresses. Account references:
         # 0. -w address lookup table account to extend.
         # 1. sr current authority.
@@ -68,7 +68,7 @@ class AddressLookupTable:
 class AssociatedTokenAccount:
     # See: https://github.com/solana-program/associated-token-account
 
-    pubkey = pxsol.core.PubKey.base58_decode('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL')
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL')
 
     @classmethod
     def create(cls) -> bytearray:
@@ -114,7 +114,7 @@ class AssociatedTokenAccount:
 class ComputeBudget:
     # See: https://github.com/anza-xyz/solana-sdk/tree/master/compute-budget-interface
 
-    pubkey = pxsol.core.PubKey.base58_decode('ComputeBudget111111111111111111111111111111')
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode('ComputeBudget111111111111111111111111111111')
 
     @classmethod
     def request_heap_frame(cls, size: int) -> bytearray:
@@ -147,7 +147,7 @@ class LoaderV3:
     # loader.
     # See: https://github.com/anza-xyz/solana-sdk/blob/master/loader-v3-interface
 
-    pubkey = pxsol.core.PubKey.base58_decode('BPFLoaderUpgradeab1e11111111111111111111111')
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode('BPFLoaderUpgradeab1e11111111111111111111111')
 
     # Account data is serialized by bincode. The enum type takes 4 bytes, and the option takes 1 byte.
     # Size of a buffer account's serialized metadata, calculated by the formula 4 + 1 + 32.
@@ -263,10 +263,10 @@ class System:
     # See: https://github.com/solana-program/system
     # See: https://github.com/anza-xyz/solana-sdk/blob/master/system-interface
 
-    pubkey = pxsol.core.PubKey(bytearray(32))
+    pubkey = pxsol.ed25519_key.PubKey(bytearray(32))
 
     @classmethod
-    def create_account(cls, lamports: int, size: int, host: pxsol.core.PubKey) -> bytearray:
+    def create_account(cls, lamports: int, size: int, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Create a new account. Account references:
         # 0. sw funding account.
         # 1. sw new account.
@@ -277,7 +277,7 @@ class System:
         ]).encode([lamports, size, host.p])
 
     @classmethod
-    def assign(cls, host: pxsol.core.PubKey) -> bytearray:
+    def assign(cls, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Assign account to a program. Account references:
         # 0. sw assigned account public key.
         return pxsol.bincode.Enum.encode(0x01) + pxsol.bincode.Array(pxsol.bincode.U8, 32).encode([e for e in host.p])
@@ -292,11 +292,11 @@ class System:
     @classmethod
     def create_account_with_seed(
         cls,
-        base: pxsol.core.PubKey,
+        base: pxsol.ed25519_key.PubKey,
         seed: bytearray,
         lamports: int,
         size: int,
-        host: pxsol.core.PubKey,
+        host: pxsol.ed25519_key.PubKey,
     ) -> bytearray:
         # Create a new account at an address derived from a base pubkey and a seed. Account references:
         # 0. sw funding account.
@@ -329,7 +329,7 @@ class System:
         return pxsol.bincode.Enum.encode(0x05) + pxsol.bincode.U64.encode(lamports)
 
     @classmethod
-    def initialize_nonce_account(cls, host: pxsol.core.PubKey) -> bytearray:
+    def initialize_nonce_account(cls, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Drive state of Uninitialized nonce account to Initialized, setting the nonce value. Account references:
         # 0. -w nonce account.
         # 1. -r recent blockhashes sysvar.
@@ -337,7 +337,7 @@ class System:
         return pxsol.bincode.Enum.encode(0x06) + pxsol.bincode.Array(pxsol.bincode.U8, 32).encode([e for e in host.p])
 
     @classmethod
-    def authorize_nonce_account(cls, host: pxsol.core.PubKey) -> bytearray:
+    def authorize_nonce_account(cls, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Change the entity authorized to execute nonce instructions on the account. Account references:
         # 0. -w Nonce account
         # 1. sr Nonce authority
@@ -352,10 +352,10 @@ class System:
     @classmethod
     def allocate_with_seed(
         cls,
-        base: pxsol.core.PubKey,
+        base: pxsol.ed25519_key.PubKey,
         seed: bytearray,
         size: int,
-        host: pxsol.core.PubKey,
+        host: pxsol.ed25519_key.PubKey,
     ) -> bytearray:
         # Allocate space for and assign an account at an address derived from a base public key and a seed.
         # Account references
@@ -369,7 +369,7 @@ class System:
         ]).encode([base.p, seed, size, host.p])
 
     @classmethod
-    def assign_with_seed(cls, base: pxsol.core.PubKey, seed: bytearray, host: pxsol.core.PubKey) -> bytearray:
+    def assign_with_seed(cls, base: pxsol.ed25519_key.PubKey, seed: bytearray, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Assign account to a program based on a seed. Account references:
         # 0. -w Assigned account
         # 1. sr Base account
@@ -380,7 +380,7 @@ class System:
         ]).encode([base.p, seed, host.p])
 
     @classmethod
-    def transfer_with_seed(cls, lamports: int, seed: bytearray, host: pxsol.core.PubKey) -> bytearray:
+    def transfer_with_seed(cls, lamports: int, seed: bytearray, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Transfer lamports from a derived address. Account references:
         # 0. -w Funding account
         # 1. sr Base for funding account
@@ -399,7 +399,7 @@ class System:
         return pxsol.bincode.Enum.encode(0x0c)
 
     @classmethod
-    def create_account_allow_prefund(cls, lamports: int, size: int, host: pxsol.core.PubKey) -> bytearray:
+    def create_account_allow_prefund(cls, lamports: int, size: int, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Create a new account without enforcing the invariant that the account's current lamports must be 0. Account
         # references:
         # 0. sw new account.
@@ -415,22 +415,22 @@ class SysvarClock:
     # The Clock sysvar contains data on cluster time, including the current slot, epoch, and estimated wall-clock unix
     # timestamp. It is updated every slot.
 
-    pubkey = pxsol.core.PubKey.base58_decode('SysvarC1ock11111111111111111111111111111111')
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode('SysvarC1ock11111111111111111111111111111111')
 
 
 class SysvarRent:
     # The rent sysvar contains the rental rate. Currently, the rate is static and set in genesis. The rent burn
     # percentage is modified by manual feature activation.
 
-    pubkey = pxsol.core.PubKey.base58_decode('SysvarRent111111111111111111111111111111111')
+    pubkey = pxsol.ed25519_key.PubKey.base58_decode('SysvarRent111111111111111111111111111111111')
 
 
 class Token:
     # Solana spl token.
     # See: https://github.com/solana-program/token-2022
 
-    pubkey_2020 = pxsol.core.PubKey.base58_decode('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')
-    pubkey_2022 = pxsol.core.PubKey.base58_decode('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')
+    pubkey_2020 = pxsol.ed25519_key.PubKey.base58_decode('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')
+    pubkey_2022 = pxsol.ed25519_key.PubKey.base58_decode('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')
     pubkey = pubkey_2022
     # See: https://github.com/solana-labs/solana-program-library/blob/master/token/program-2022/src/state.rs
     size_mint = 82
@@ -447,8 +447,8 @@ class Token:
     def initialize_mint(
         cls,
         decimals: int,
-        auth_mint: pxsol.core.PubKey,
-        auth_freeze: pxsol.core.PubKey | None,
+        auth_mint: pxsol.ed25519_key.PubKey,
+        auth_freeze: pxsol.ed25519_key.PubKey | None,
     ) -> bytearray:
         # Initializes a new mint and optionally deposits all the newly minted tokens in an account. Account references:
         # 0. -w the mint to initialize.
@@ -501,7 +501,7 @@ class Token:
         return pxsol.borsh.Enum.encode(0x05)
 
     @classmethod
-    def set_authority(cls, auth_type: int, auth: pxsol.core.PubKey | None) -> bytearray:
+    def set_authority(cls, auth_type: int, auth: pxsol.ed25519_key.PubKey | None) -> bytearray:
         # Sets a new authority of a mint or account. Argument auth_type is an enumeration value, please refer to the
         # rust source code. Account references:
         # 0. -w the mint or account to change the authority of.
@@ -599,7 +599,7 @@ class Token:
         ]).encode([amount, decimals])
 
     @classmethod
-    def initialize_account2(cls, host: pxsol.core.PubKey) -> bytearray:
+    def initialize_account2(cls, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Like initialize_account(), but the owner pubkey is passed via instruction data rather than the accounts list.
         # Account references:
         # 0. -w the account to initialize.
@@ -615,7 +615,7 @@ class Token:
         return pxsol.borsh.Enum.encode(0x11)
 
     @classmethod
-    def initialize_account3(cls, host: pxsol.core.PubKey) -> bytearray:
+    def initialize_account3(cls, host: pxsol.ed25519_key.PubKey) -> bytearray:
         # Like initialize_account2(), but does not require the Rent sysvar to be provided. Account references:
         # 0. -w the account to initialize.
         # 1. -r the mint this account will be associated with.
@@ -632,8 +632,8 @@ class Token:
     def initialize_mint2(
         cls,
         decimals: int,
-        auth_mint: pxsol.core.PubKey,
-        auth_freeze: pxsol.core.PubKey | None,
+        auth_mint: pxsol.ed25519_key.PubKey,
+        auth_freeze: pxsol.ed25519_key.PubKey | None,
     ) -> bytearray:
         # Like initialize_mint(), but does not require the Rent sysvar to be provided. Account references:
         # 0. -w the mint to initialize.
@@ -668,7 +668,7 @@ class Token:
         return pxsol.borsh.Enum.encode(0x18) + pxsol.borsh.String.encode(amount)
 
     @classmethod
-    def initialize_mint_close_authority(cls, close_authority: pxsol.core.PubKey | None) -> bytearray:
+    def initialize_mint_close_authority(cls, close_authority: pxsol.ed25519_key.PubKey | None) -> bytearray:
         # Initialize the close account authority on a new mint. Account references:
         # 0. -w the mint to initialize.
         return pxsol.borsh.Enum.encode(0x19) + pxsol.borsh.Struct([
@@ -732,7 +732,7 @@ class Token:
         return pxsol.borsh.Enum.encode(0x22)
 
     @classmethod
-    def initialize_permanent_delegate(cls, delegate: pxsol.core.PubKey) -> bytearray:
+    def initialize_permanent_delegate(cls, delegate: pxsol.ed25519_key.PubKey) -> bytearray:
         # Initialize the permanent delegate on a new mint. Account references:
         # 0. -w The mint to initialize.
         return pxsol.borsh.Enum.encode(0x23) + pxsol.borsh.Array(pxsol.borsh.U8, 32).encode([e for e in delegate.p])
@@ -822,7 +822,7 @@ class TokenExtensionMetadataPointer:
     # See: https://github.com/solana-program/token-2022/tree/main/interface/src/extension/metadata_pointer
 
     @classmethod
-    def initialize(cls, auth: pxsol.core.PubKey, mint: pxsol.core.PubKey) -> bytearray:
+    def initialize(cls, auth: pxsol.ed25519_key.PubKey, mint: pxsol.ed25519_key.PubKey) -> bytearray:
         # Initialize a new mint with a metadata pointer. Account references:
         # 0. -w the mint to initialize.
         return Token.metadata_pointer_extension() + pxsol.borsh.Enum.encode(0x00) + pxsol.borsh.Struct([
@@ -831,7 +831,7 @@ class TokenExtensionMetadataPointer:
         ]).encode([auth.p, mint.p])
 
     @classmethod
-    def update(cls, mint: pxsol.core.PubKey) -> bytearray:
+    def update(cls, mint: pxsol.ed25519_key.PubKey) -> bytearray:
         # Update the metadata pointer address. Only supported for mints that include the metadata pointer extension.
         # Account references:
         # 0. -w the mint.
@@ -898,7 +898,7 @@ class TokenExtensionMetadata:
         ]).encode([discriminator, idempotent, key])
 
     @classmethod
-    def update_authority(cls, auth: pxsol.core.PubKey | None) -> bytearray:
+    def update_authority(cls, auth: pxsol.ed25519_key.PubKey | None) -> bytearray:
         # Updates the token-metadata authority. Account references:
         # 0. -w metadata account.
         # 1. sr current update authority.

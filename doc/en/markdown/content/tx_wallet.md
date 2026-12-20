@@ -11,7 +11,7 @@ To use Pxsol's built-in wallet, you first need a private key object. There are s
 ```python
 import pxsol
 
-prikey = pxsol.core.PriKey(bytearray([0x00] * 31 + [0x01]))
+prikey = pxsol.ed25519_key.PriKey(bytearray([0x00] * 31 + [0x01]))
 assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt'
 ```
 
@@ -20,7 +20,7 @@ assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt
 ```python
 import pxsol
 
-prikey = pxsol.core.PriKey.base58_decode('11111111111111111111111111111112')
+prikey = pxsol.ed25519_key.PriKey.base58_decode('11111111111111111111111111111112')
 assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt'
 ```
 
@@ -29,7 +29,7 @@ assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt
 ```python
 import pxsol
 
-prikey = pxsol.core.PriKey.hex_decode('0000000000000000000000000000000000000000000000000000000000000001')
+prikey = pxsol.ed25519_key.PriKey.hex_decode('0000000000000000000000000000000000000000000000000000000000000001')
 assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt'
 ```
 
@@ -38,7 +38,7 @@ assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt
 ```python
 import pxsol
 
-prikey = pxsol.core.PriKey.int_decode(0x01)
+prikey = pxsol.ed25519_key.PriKey.int_decode(0x01)
 assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt'
 ```
 
@@ -47,7 +47,7 @@ assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt
 ```python
 import pxsol
 
-prikey = pxsol.core.PriKey.wif_decode('1111111111111111111111111111111PPm2a2NNZH2EFJ5UkEjkH9Fcxn8cvjTmZDKQQisyLDmA')
+prikey = pxsol.ed25519_key.PriKey.wif_decode('1111111111111111111111111111111PPm2a2NNZH2EFJ5UkEjkH9Fcxn8cvjTmZDKQQisyLDmA')
 assert prikey.pubkey().base58() == '6ASf5EcmmEHTgDJ4X4ZT5vT6iHVJBXPg5AN5YoTCpGWt'
 ```
 
@@ -65,8 +65,8 @@ Ada is on vacation in Thailand, enjoying a seafood restaurant. He notices that t
 ```python
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x01))
-bob = pxsol.core.PubKey.base58_decode('8pM1DN3RiT8vbom5u1sNryaNT1nyL8CTTW3b5PwWXRBH')
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x01))
+bob = pxsol.ed25519_key.PubKey.base58_decode('8pM1DN3RiT8vbom5u1sNryaNT1nyL8CTTW3b5PwWXRBH')
 ada.sol_transfer(bob, 1 * pxsol.denomination.sol)
 ```
 
@@ -79,7 +79,7 @@ After completing the transaction, Ada checks his own wallet balance.
 ```python
 import pxsol
 
-ada = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(0x01))
+ada = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(0x01))
 print(f'ada: {ada.sol_balance() / pxsol.denomination.sol} sol')
 # ada: 499999998.999995 sol
 ```

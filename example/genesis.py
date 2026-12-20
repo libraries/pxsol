@@ -3,7 +3,7 @@ import pxsol
 # Shows the accounts in the mainnet genesis block and their sol allocations.
 
 # List is unhashable type, so cannot be used as a dictionary key. Define a custom type.
-PubKey = pxsol.bincode.Custom(lambda r: pxsol.core.PubKey(pxsol.io.read_full(r, 32)))
+PubKey = pxsol.bincode.Custom(lambda r: pxsol.ed25519_key.PubKey(pxsol.io.read_full(r, 32)))
 
 Account = pxsol.bincode.Struct([
     pxsol.bincode.U64,                      # Lamports

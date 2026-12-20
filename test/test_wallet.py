@@ -5,8 +5,8 @@ import random
 import pxsol
 
 
-def call_logs(program_pubkey: pxsol.core.PubKey) -> list[str]:
-    user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
+def call_logs(program_pubkey: pxsol.ed25519_key.PubKey) -> list[str]:
+    user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
     rq = pxsol.core.Requisition(program_pubkey, [], bytearray())
     tx = pxsol.core.Transaction.requisition_decode(user.pubkey, [rq])
     tx.message.recent_blockhash = pxsol.base58.decode(pxsol.rpc.get_latest_blockhash({})['blockhash'])
@@ -18,7 +18,7 @@ def call_logs(program_pubkey: pxsol.core.PubKey) -> list[str]:
 
 
 def test_loader_v3():
-    user = pxsol.wallet.WalletLoaderV3(pxsol.core.PriKey.int_decode(1))
+    user = pxsol.wallet.WalletLoaderV3(pxsol.ed25519_key.PriKey.int_decode(1))
     program_hello_solana = bytearray(pathlib.Path('res/program_1.so').read_bytes())
     program_hello_update = bytearray(pathlib.Path('res/program_2.so').read_bytes())
     program_pubkey = user.program_deploy(program_hello_solana)
@@ -31,7 +31,7 @@ def test_loader_v3():
 
 
 def test_program():
-    user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
+    user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
     program_hello_solana = bytearray(pathlib.Path('res/program_1.so').read_bytes())
     program_hello_update = bytearray(pathlib.Path('res/program_2.so').read_bytes())
     program_pubkey = user.program_deploy(program_hello_solana)
@@ -44,8 +44,8 @@ def test_program():
 
 
 def test_sol_transfer():
-    user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
-    hole = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(2))
+    user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
+    hole = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(2))
     a = hole.sol_balance()
     user.sol_transfer(hole.pubkey, 1 * pxsol.denomination.sol)
     b = hole.sol_balance()
@@ -53,16 +53,16 @@ def test_sol_transfer():
 
 
 def test_sol_transfer_all():
-    user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
-    hole = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(2))
+    user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
+    hole = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(2))
     user.sol_transfer(hole.pubkey, 1 * pxsol.denomination.sol)
     hole.sol_transfer_all(user.pubkey)
     assert hole.sol_balance() == 0
 
 
 def test_spl():
-    user = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(1))
-    hole = pxsol.wallet.Wallet(pxsol.core.PriKey.int_decode(2))
+    user = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(1))
+    hole = pxsol.wallet.Wallet(pxsol.ed25519_key.PriKey.int_decode(2))
     mint_name = 'PXSOL'
     mint_symbol = 'PXS'
     mint_uri = 'https://raw.githubusercontent.com/mohanson/pxsol/refs/heads/master/res/pxs.json'
