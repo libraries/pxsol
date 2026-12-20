@@ -353,8 +353,8 @@ class MessageV1:
         config_mask = int.from_bytes(pxsol.io.read_full(reader, 4), 'little')
         lifetime_specifier = pxsol.io.read_full(reader, 32)
         instructions_len = pxsol.io.read_full(reader, 1)[0]
-        account_keys = [pxsol.ed25519_key.PubKey(pxsol.io.read_full(reader, 32))
-                        for _ in range(pxsol.io.read_full(reader, 1)[0])]
+        account_keys_len = pxsol.io.read_full(reader, 1)[0]
+        account_keys = [pxsol.ed25519_key.PubKey(pxsol.io.read_full(reader, 32)) for _ in range(account_keys_len)]
         config_values = [pxsol.io.read_full(reader, 4) for _ in range(config_mask.bit_count())]
         config_values = [int.from_bytes(e, 'little') for e in config_values]
         config: list[int | None] = [None, None, None, None]

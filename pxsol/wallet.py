@@ -289,7 +289,12 @@ class Wallet:
             name = extension['metadata']['name']
             symbol = extension['metadata']['symbol']
             uri = extension['metadata']['uri']
-            addi_size = pxsol.program.Token.size_extensions_metadata + len(name) + len(symbol) + len(uri)
+            addi_size = sum([
+                pxsol.program.Token.size_extensions_metadata,
+                len(name.encode()),
+                len(symbol.encode()),
+                len(uri.encode()),
+            ])
             addi_lamports = pxsol.rpc.get_minimum_balance_for_rent_exemption(mint_size + addi_size, {}) - mint_lamports
             r0 = pxsol.core.Requisition(pxsol.program.System.pubkey, [], bytearray())
             r0.account.append(pxsol.core.AccountMeta(self.pubkey, 3))
